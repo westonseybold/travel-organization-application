@@ -11,7 +11,7 @@ Flow:
 2. `POST /api/auth/session { idToken, inviteCode? }` → the service verifies the token against Google's public keys
    (issuer/audience = `FIREBASE_PROJECT_ID`, not expired), then admits the account if **any** of these hold:
    1. it was admitted before (has a row in D1 `users`)
-   2. it's a Google account with a **verified** email on `ALLOWED_EMAILS`
+   2. it's a Google account with a **verified** email on `ALLOWED_EMAILS`, or `ALLOWED_EMAILS` is `*` (any Google account)
    3. the request carries the correct **invite code** (`SIGNUP_CODE`). This is how new username accounts join.
    An admitted sign-in is recorded (`users`: created on first sign-in, `last_login_at` every time) and exchanged
    for our own **session token** (HS256 JWT, 30 days, signed with `SESSION_SECRET`).

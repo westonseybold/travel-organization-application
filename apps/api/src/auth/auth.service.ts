@@ -14,7 +14,10 @@ export interface AuthConfig {
   sessionSecret?: string;
   /** Firebase project the ID tokens must be issued for. */
   firebaseProjectId?: string;
-  /** Comma-separated emails whose (verified) Google accounts may sign in without an invite code. */
+  /**
+   * Comma-separated emails whose (verified) Google accounts may sign in without an invite code.
+   * `*` = any Google account with a verified email.
+   */
   allowedEmails?: string;
   /** Invite code required to admit a new account. Unset = new accounts can't be admitted with a code. */
   signupCode?: string;
@@ -35,7 +38,7 @@ function safeEqual(a: string, b: string): boolean {
  *  - The Firebase ID token must be genuine: signed by Google, issued for our project, not expired.
  *  - An account is admitted if ANY of these holds:
  *      1. it was admitted before (it has a row in D1 `users`)
- *      2. it's a Google account with a verified email on ALLOWED_EMAILS
+ *      2. it's a Google account with a verified email on ALLOWED_EMAILS (or ALLOWED_EMAILS is `*`)
  *      3. the correct invite code (SIGNUP_CODE) came with this sign-in (how new username accounts join)
  *  - Admitted sign-ins are recorded (users.last_login_at) and exchanged for our own session token
  *    (HS256 JWT, 30 days) that lives in an HttpOnly cookie.
@@ -51,6 +54,12 @@ export function createAuthService(repo: AuthRepository, config: AuthConfig) {
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
+
+  /** `*` in ALLOWED_EMAILS admits every Google account with a verified email. */
+  const isAllowedGoogleEmail = (email: string) => {
+    const list = allowedEmails();
+    return list.includes('*') || list.includes(email);
+  };
 
   return {
     async signIn(idToken: string, inviteCode?: string): Promise<{ user: SessionUser; token: string }> {
@@ -79,7 +88,7 @@ export function createAuthService(repo: AuthRepository, config: AuthConfig) {
 
       const admitted =
         (await repo.isKnown(firebaseUid)) ||
-        (provider === 'google.com' && claims.email_verified === true && allowedEmails().includes(email)) ||
+        (provider === 'google.com' && claims.email_verified === true && !!email && isAllowedGoogleEmail(email)) ||
         (!!inviteCode && !!config.signupCode && safeEqual(inviteCode, config.signupCode));
 
       if (!admitted) {

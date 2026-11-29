@@ -55,7 +55,7 @@ worker-configuration.d.ts  Generated Worker types (`npm run cf-types` after chan
 |---|---|---|
 | `FIREBASE_PROJECT_ID` | public var | `wrangler.jsonc` → `vars` |
 | `SESSION_SECRET` | secret | `npx wrangler secret put SESSION_SECRET` (random string) |
-| `ALLOWED_EMAILS` | secret | Google accounts admitted without an invite code (comma-separated emails) |
+| `ALLOWED_EMAILS` | secret | Google accounts admitted without an invite code: comma-separated emails, or `*` for any Google account (currently `*` in production) |
 | `SIGNUP_CODE` | secret | Invite code that admits new username accounts |
 | `DEV` | local only | `.dev.vars` (enables CORS for the Expo dev server) |
 
