@@ -24,13 +24,20 @@ export interface Location {
   description: string;
   /** Absolute URLs or API-relative paths (/uploads/...) to images. */
   images: string[];
+  /** Username of whoever last created/changed this location. Set by the API; null for imported rows. */
+  updatedBy: string | null;
+  /** ISO timestamp of the last change. Set by the API. */
+  updatedAt: string | null;
 }
 
-/** Body for POST /locations. */
-export type CreateLocationInput = Omit<Location, 'id' | 'images' | 'visits'> & {
+/** Fields the API sets itself; clients never send them. */
+type ServerFields = 'id' | 'updatedBy' | 'updatedAt';
+
+/** Body for POST /api/locations. */
+export type CreateLocationInput = Omit<Location, ServerFields | 'images' | 'visits'> & {
   images?: string[];
   visits?: Visit[];
 };
 
-/** Body for PATCH /locations/:id. Any subset of editable fields. */
-export type UpdateLocationInput = Partial<Omit<Location, 'id'>>;
+/** Body for PATCH /api/locations/:id. Any subset of editable fields. */
+export type UpdateLocationInput = Partial<Omit<Location, ServerFields>>;

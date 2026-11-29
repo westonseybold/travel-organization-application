@@ -4,10 +4,11 @@
  *
  *   npm run images:seed            # from the repo root
  *
- * Goes through the repository so it respects the same CSV format as the API.
+ * Works on data/locations.csv. To fill images for the live app: export, seed, then re-import:
+ *   npm run db:export -- --remote && npm run images:seed && npm run db:import -- --remote --replace
  */
 import type { Location } from '@travel/shared';
-import { locationsRepository } from '../src/locations/locations.repository';
+import { readLocationsCsv, writeLocationsCsv } from './lib/csv-file';
 
 const MIN_IMAGES = 3;
 const TARGET_IMAGES = 4;
@@ -140,7 +141,7 @@ async function findImages(location: Location): Promise<string[]> {
 }
 
 async function main() {
-  const locations = await locationsRepository.findAll();
+  const locations = readLocationsCsv();
   const needImages = locations.filter((l) => l.images.length < MIN_IMAGES);
   console.log(`${needImages.length} of ${locations.length} locations need images`);
 
@@ -148,7 +149,8 @@ async function main() {
   for (const location of needImages) {
     try {
       const images = await findImages(location);
-      await locationsRepository.update({ ...location, images });
+      location.images = images;
+      writeLocationsCsv(locations); // save as we go, so an interrupted run keeps its progress
       console.log(`${images.length >= MIN_IMAGES ? '✓' : '!'} ${location.name}: ${images.length} images`);
       if (images.length < MIN_IMAGES) shortfalls.push(location.name);
     } catch (err) {

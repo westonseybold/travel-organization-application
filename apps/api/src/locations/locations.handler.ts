@@ -1,10 +1,17 @@
-import { SEASONS, type CreateLocationInput, type Location, type Season, type UpdateLocationInput } from '@travel/shared';
+import {
+  SEASONS,
+  type CreateLocationInput,
+  type Location,
+  type Season,
+  type SessionUser,
+  type UpdateLocationInput,
+} from '@travel/shared';
 import { HttpError } from '../shared/http-error';
-import { locationsService } from './locations.service';
+import type { LocationsService } from './locations.service';
 
 /**
  * Use-case layer. Turns untrusted input (already pulled out of the request by the controller)
- * into typed, validated input, then calls the service. Knows nothing about Express.
+ * into typed, validated input, then calls the service. Knows nothing about Hono or storage.
  */
 
 const TEXT_FIELDS = ['name', 'town', 'region', 'country', 'description'] as const;
@@ -62,42 +69,54 @@ function parseLocationFields(body: unknown, requireAll: boolean): UpdateLocation
   return out;
 }
 
-export const locationsHandler = {
-  listLocations(): Promise<Location[]> {
-    return locationsService.list();
-  },
+/** How a user is recorded in `updatedBy`: their Google name, or email if there is none. */
+const actorName = (user: SessionUser) => user.name || user.email;
 
-  getLocation(id: string): Promise<Location> {
-    return locationsService.get(id);
-  },
+/** Max size per uploaded image. KV allows up to 25 MiB per value. */
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
-  createLocation(body: unknown): Promise<Location> {
-    const fields = parseLocationFields(body, true);
-    const input: CreateLocationInput = {
-      name: fields.name!,
-      town: fields.town ?? '',
-      region: fields.region ?? '',
-      country: fields.country ?? '',
-      idealSeason: fields.idealSeason ?? 'Summer',
-      visited: fields.visited ?? false,
-      visits: fields.visits ?? [],
-      description: fields.description ?? '',
-      images: fields.images ?? [],
-    };
-    return locationsService.create(input);
-  },
+export function createLocationsHandler(service: LocationsService) {
+  return {
+    listLocations(): Promise<Location[]> {
+      return service.list();
+    },
 
-  updateLocation(id: string, body: unknown): Promise<Location> {
-    return locationsService.update(id, parseLocationFields(body, false));
-  },
+    getLocation(id: string): Promise<Location> {
+      return service.get(id);
+    },
 
-  deleteLocation(id: string): Promise<void> {
-    return locationsService.remove(id);
-  },
+    createLocation(body: unknown, user: SessionUser): Promise<Location> {
+      const fields = parseLocationFields(body, true);
+      const input: CreateLocationInput = {
+        name: fields.name!,
+        town: fields.town ?? '',
+        region: fields.region ?? '',
+        country: fields.country ?? '',
+        idealSeason: fields.idealSeason ?? 'Summer',
+        visited: fields.visited ?? false,
+        visits: fields.visits ?? [],
+        description: fields.description ?? '',
+        images: fields.images ?? [],
+      };
+      return service.create(input, actorName(user));
+    },
 
-  addImages(id: string, files: { buffer: Buffer; originalname: string; mimetype: string }[] | undefined): Promise<Location> {
-    if (!files?.length) throw HttpError.badRequest('Attach at least one file in the "images" field');
-    if (files.some((f) => !f.mimetype.startsWith('image/'))) throw HttpError.badRequest('Only image files are allowed');
-    return locationsService.addImages(id, files);
-  },
-};
+    updateLocation(id: string, body: unknown, user: SessionUser): Promise<Location> {
+      return service.update(id, parseLocationFields(body, false), actorName(user));
+    },
+
+    deleteLocation(id: string): Promise<void> {
+      return service.remove(id);
+    },
+
+    addImages(id: string, files: File[], user: SessionUser): Promise<Location> {
+      if (!files.length) throw HttpError.badRequest('Attach at least one file in the "images" field');
+      if (files.length > 10) throw HttpError.badRequest('Upload at most 10 images at a time');
+      if (files.some((f) => !f.type.startsWith('image/'))) throw HttpError.badRequest('Only image files are allowed');
+      if (files.some((f) => f.size > MAX_IMAGE_BYTES)) throw HttpError.badRequest('Each image must be 15 MB or smaller');
+      return service.addImages(id, files, actorName(user));
+    },
+  };
+}
+
+export type LocationsHandler = ReturnType<typeof createLocationsHandler>;

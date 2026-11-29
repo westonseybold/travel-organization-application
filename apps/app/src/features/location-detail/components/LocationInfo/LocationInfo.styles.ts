@@ -7,4 +7,5 @@ export const styles = StyleSheet.create({
   place: { color: colors.sage, fontSize: 17 },
   badgeRow: { flexDirection: 'row' },
   description: { color: colors.cream, fontSize: 16, lineHeight: 24, marginTop: spacing.sm },
+  edited: { color: colors.sage, fontSize: 12, marginTop: spacing.xs },
 });

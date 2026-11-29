@@ -1,6 +1,6 @@
 # ListHeader
 
-Page title, "X of Y places visited" progress line and the "+ Add location" button (goes to `/location/new`).
+Page title, "X of Y places visited" progress line, the "+ Add location" button (goes to `/location/new`), and the ProfileMenu icon.
 
 ## Files
 

@@ -5,7 +5,8 @@ The `/` page: a header with progress, filters, and a responsive grid of location
 ## Pieces
 
 - LocationsListPage/ (page + hook: fetching, filter state, derived lists)
-- components/ListHeader
+- components/ListHeader (+ ProfileMenu next to it)
+- components/ProfileMenu
 - components/FilterBar (+ FilterRow)
 - components/LocationGrid
 - components/LocationCard (+ CardCollage)

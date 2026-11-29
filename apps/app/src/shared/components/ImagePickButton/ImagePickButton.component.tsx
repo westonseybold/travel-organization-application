@@ -9,10 +9,11 @@ interface ImagePickButtonProps {
 }
 
 /**
- * Opens the photo library (file chooser on web) and hands back the picked images.
- * The caller decides what to do with them: upload now, or hold until a form is saved.
+ * Opens the photo library (file chooser on web) and hands back the picked images, already shrunk
+ * to upload size (≤1600 px JPEG). Shows a spinner while shrinking. The caller decides what to do
+ * with them: upload now, or hold until a form is saved.
  */
 export function ImagePickButton({ label = 'Add photos', onPicked, loading }: ImagePickButtonProps) {
-  const { pick } = useImagePickButton(onPicked);
-  return <Button label={label} variant="secondary" loading={loading} onPress={pick} />;
+  const { pick, processing } = useImagePickButton(onPicked);
+  return <Button label={label} variant="secondary" loading={loading || processing} onPress={pick} />;
 }

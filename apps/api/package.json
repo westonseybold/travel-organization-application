@@ -4,25 +4,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
-    "typecheck": "tsc --noEmit",
+    "dev": "node -e \"require('fs').mkdirSync('../app/dist',{recursive:true})\" && wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "cf-types": "wrangler types --include-runtime",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "db:migrate:local": "wrangler d1 migrations apply travel-plans --local",
+    "db:migrate:remote": "wrangler d1 migrations apply travel-plans --remote",
+    "db:import": "tsx scripts/import-csv.ts",
+    "db:export": "tsx scripts/export-csv.ts",
+    "user:create": "tsx scripts/create-user.ts",
     "images:seed": "tsx scripts/seed-images.ts"
   },
   "dependencies": {
     "@travel/shared": "*",
-    "cors": "^2.8.5",
     "csv-parse": "^6.1.0",
-    "csv-stringify": "^6.6.0",
-    "express": "^5.1.0",
-    "multer": "^2.0.2"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.3",
-    "@types/multer": "^2.0.0",
     "@types/node": "^24.0.0",
+    "csv-stringify": "^6.9.0",
     "tsx": "^4.20.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "wrangler": "^4.169.1"
   }
 }

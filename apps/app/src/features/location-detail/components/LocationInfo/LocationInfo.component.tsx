@@ -4,8 +4,12 @@ import { SeasonBadge } from '@/shared/components/SeasonBadge/SeasonBadge.compone
 import { formatPlace } from '@/shared/utils/formatPlace.util';
 import { styles } from './LocationInfo.styles';
 
-/** Name, place, ideal season and description. */
+/** Name, place, ideal season, description, and who last edited it. */
 export function LocationInfo({ location }: { location: Location }) {
+  const editedOn = location.updatedAt
+    ? new Date(location.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    : null;
+
   return (
     <View style={styles.container}>
       <Text style={styles.name}>{location.name}</Text>
@@ -14,6 +18,12 @@ export function LocationInfo({ location }: { location: Location }) {
         <SeasonBadge season={location.idealSeason} />
       </View>
       {!!location.description && <Text style={styles.description}>{location.description}</Text>}
+      {location.updatedBy && (
+        <Text style={styles.edited}>
+          Last edited by {location.updatedBy}
+          {editedOn ? ` · ${editedOn}` : ''}
+        </Text>
+      )}
     </View>
   );
 }

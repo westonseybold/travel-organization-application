@@ -1,6 +1,6 @@
 # LocationInfo
 
-Name (serif heading), "town, region, country", season badge and description.
+Name (serif heading), "town, region, country", season badge, description, and "Last edited by <name> · <date>" from `updatedBy`/`updatedAt`.
 
 ## Files
 

@@ -9,7 +9,13 @@
     "dev": "concurrently -n api,app -c green,yellow \"npm run dev -w @travel/api\" \"npm run web -w @travel/app\"",
     "dev:api": "npm run dev -w @travel/api",
     "dev:app": "npm run web -w @travel/app",
+    "build": "npm run build -w @travel/app",
+    "deploy": "npm run build && npm run deploy -w @travel/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:migrate:local": "npm run db:migrate:local -w @travel/api",
+    "db:migrate:remote": "npm run db:migrate:remote -w @travel/api",
+    "db:import": "npm run db:import -w @travel/api --",
+    "db:export": "npm run db:export -w @travel/api --",
     "images:seed": "npm run images:seed -w @travel/api"
   },
   "devDependencies": {

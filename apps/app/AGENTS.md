@@ -44,7 +44,15 @@ features/<feature>/
 
 ## Talking to the API
 
-All network calls go through `src/shared/api/locations.api.ts`. Base URL is `EXPO_PUBLIC_API_URL` (default `http://localhost:4000`). On a phone, set it to your computer's LAN IP. Image strings that start with `/` are uploaded files; render them through `resolveImageUrl()`.
+All network calls go through `src/shared/api/*.api.ts` (see `src/shared/AGENTS.md`). In production the Cloudflare Worker serves this app and the API from the same origin, so the base URL is `''`. In dev it's `http://localhost:8787` (`wrangler dev`). Override with `EXPO_PUBLIC_API_URL` (e.g. the deployed URL for the iOS app). Requests send the HttpOnly session cookie; any 401 returns the app to the login page. Image strings that start with `/` are uploaded files; render them through `resolveImageUrl()`.
+
+## Sign-in
+
+`features/auth/SessionGate` wraps the app (in `src/app/_layout.tsx`) and shows `LoginPage` until there's a session. Sign-in is Google via Firebase Auth. Config is the `EXPO_PUBLIC_FIREBASE_*` vars in `apps/app/.env` (copy `.env.example`). Any page can read the user with `useSession()`.
+
+## Building for Cloudflare
+
+`npm run build` (here) runs `expo export --platform web` into `dist/`, which the Worker serves as static assets. Root `npm run deploy` builds and deploys in one go.
 
 ## Expo notes (Expo changes between SDKs — don't trust memory)
 

@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '@/shared/components/Button/Button.component';
+import { ProfileMenu } from '../ProfileMenu/ProfileMenu.component';
 import { styles } from './ListHeader.styles';
 
 interface ListHeaderProps {
@@ -9,7 +10,7 @@ interface ListHeaderProps {
   visitedCount: number;
 }
 
-/** Page title, "X of Y visited" progress line and the Add location button. */
+/** Page title, "X of Y visited" progress line, the Add location button and the profile menu. */
 export function ListHeader({ total, visitedCount }: ListHeaderProps) {
   return (
     <View style={styles.header}>
@@ -21,7 +22,10 @@ export function ListHeader({ total, visitedCount }: ListHeaderProps) {
           </Text>
         )}
       </View>
-      <Button label="+ Add location" onPress={() => router.push('/location/new')} />
+      <View style={styles.actions}>
+        <Button label="+ Add location" onPress={() => router.push('/location/new')} />
+        <ProfileMenu />
+      </View>
     </View>
   );
 }

@@ -4,7 +4,7 @@ Every file here is a URL. Keep route files **thin**: read route params and rende
 
 | File | URL | Renders |
 |---|---|---|
-| `_layout.tsx` | — | Root `Stack` navigator with the dark green header theme |
+| `_layout.tsx` | — | `AppProviders` → `SessionGate` (login until signed in) → root `Stack` navigator with the dark green header theme |
 | `index.tsx` | `/` | `LocationsListPage` |
 | `location/new.tsx` | `/location/new` | `LocationFormPage` |
 | `location/[id].tsx` | `/location/:id` | `LocationDetailPage` (keyed by id so it resets between locations) |

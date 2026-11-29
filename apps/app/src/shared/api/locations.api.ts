@@ -1,25 +1,9 @@
 import { Platform } from 'react-native';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import type { CreateLocationInput, Location, UpdateLocationInput } from '@travel/shared';
+import { API_URL, jsonInit, request } from './http.api';
 
-/**
- * Typed client for the API in apps/api. All network calls from the UI go through here.
- * Set EXPO_PUBLIC_API_URL to point at a different API (e.g. your machine's LAN IP on a phone).
- */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, init);
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Request failed (${res.status})`);
-  }
-  return (res.status === 204 ? undefined : await res.json()) as T;
-}
-
-function jsonInit(method: string, body: unknown): RequestInit {
-  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-}
+/** Typed client for /api/locations. All location calls from the UI go through here. */
 
 /** Uploaded images are stored as API-relative paths (/uploads/...); web images are full URLs. */
 export function resolveImageUrl(image: string): string {

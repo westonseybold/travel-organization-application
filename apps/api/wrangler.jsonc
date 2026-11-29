@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // One Worker serves the whole app: the Expo web build as static assets, plus the API.
+  "name": "travel-plans",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    // Built by `npm run build -w @travel/app` (expo export --platform web).
+    "directory": "../app/dist",
+    "binding": "ASSETS",
+    // Unknown paths (e.g. /location/sky-pond) serve index.html so client-side routing works.
+    "not_found_handling": "single-page-application",
+    // Only these paths run the Worker. Everything else is a static asset: free and unlimited.
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "travel-plans",
+      "database_id": "f393d512-8093-408b-bfcf-e648fadfd80e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      // Uploaded photos. KV (not R2) because R2 needs a payment method on file, even on the free tier.
+      "binding": "IMAGES",
+      "id": "04c57c1ad81a43aeb09a81813bf67b0e"
+    }
+  ],
+  "vars": {
+    // Public: the Firebase project whose Google sign-ins this Worker accepts. Set after creating the project.
+    "FIREBASE_PROJECT_ID": "travel-app-4c3da"
+  },
+  "observability": { "enabled": true }
+  // Secrets (not in this file): SESSION_SECRET, ALLOWED_EMAILS. Set with `npx wrangler secret put <NAME>`.
+  // Local dev reads them from .dev.vars (see .dev.vars.example).
+}

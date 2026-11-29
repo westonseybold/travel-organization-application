@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development (`npm run dev`). .dev.vars is gitignored.
+# Signs session cookies. Any long random string works locally.
+SESSION_SECRET=local-dev-only-change-me
+# Google accounts allowed in without an invite code (comma-separated emails).
+ALLOWED_EMAILS=you@example.com
+# Invite code needed to create a username account.
+SIGNUP_CODE=pick-something
+# Enables CORS for the Expo dev server (http://localhost:8081 → http://localhost:8787).
+DEV=true

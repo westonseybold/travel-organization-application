@@ -6,4 +6,5 @@ export const styles = StyleSheet.create({
   titleBlock: { flexShrink: 1 },
   title: { fontFamily: fonts.heading, fontSize: 34, fontWeight: '700', color: colors.cream },
   subtitle: { color: colors.sage, fontSize: 15, marginTop: spacing.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });
