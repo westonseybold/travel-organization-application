@@ -1,0 +1,18 @@
+{
+  "name": "travel-organization-application",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,app -c green,yellow \"npm run dev -w @travel/api\" \"npm run web -w @travel/app\"",
+    "dev:api": "npm run dev -w @travel/api",
+    "dev:app": "npm run web -w @travel/app",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "images:seed": "npm run images:seed -w @travel/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

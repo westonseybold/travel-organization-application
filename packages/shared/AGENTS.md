@@ -1,0 +1,18 @@
+# packages/shared — types shared by API and app
+
+Imported as `@travel/shared` by both `apps/api` and `apps/app`. Consumed as TypeScript source (no build step): Metro and `tsx` compile it directly.
+
+## Contents
+
+- `src/location.ts`
+  - `Location` — the one shape for a travel location (see field docs in the file)
+  - `Visit` — one trip: `{ date: "YYYY-MM-DD", notes: string }`. `Location.visits` lists them oldest first.
+  - `SEASONS` / `Season` — `Spring | Summer | Fall | Winter`. Seasons are **northern-hemisphere calendar seasons**, so a Patagonia trip best done Dec–Feb is `Winter` (mention the real months in the description).
+  - `CreateLocationInput` — body for `POST /api/locations`
+  - `UpdateLocationInput` — body for `PATCH /api/locations/:id`
+- `src/index.ts` — re-exports everything.
+
+## Rules
+
+- **Types and constants only.** No runtime dependencies, no React, no Node APIs, so it runs on web, iOS and Node.
+- Changing `Location` is a cross-cutting change: update the CSV columns and `apps/api/data/AGENTS.md`, the repository mapping, the handler validation, and any UI that shows the field.
