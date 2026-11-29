@@ -20,7 +20,11 @@ export function LocationsListPage() {
 
         {!locations && !error && <ActivityIndicator color={colors.cream} style={styles.loader} />}
 
-        {locations && (
+        {locations?.length === 0 && (
+          <Text style={styles.empty}>No places yet. Tap “+ Add” to start your list.</Text>
+        )}
+
+        {!!locations?.length && (
           <>
             <Text style={styles.resultCount}>
               Showing {filtered.length} {filtered.length === 1 ? 'place' : 'places'}

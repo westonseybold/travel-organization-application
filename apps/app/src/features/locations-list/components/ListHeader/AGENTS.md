@@ -5,6 +5,7 @@ Page title, "X of Y places visited" progress line, the "+ Add location" button (
 ## Files
 
 - ListHeader.component.tsx
+- useListHeader.hook.ts: `compact` below 520 px wide (phones): smaller title (one line) and a shorter "+ Add" button
 - ListHeader.styles.ts
 
 ## Notes

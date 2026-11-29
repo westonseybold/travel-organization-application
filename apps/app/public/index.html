@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover lets us read the iPhone's notch/home-bar insets (env(safe-area-inset-*)). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1F3D2B" />
+    <!-- "Add to Home Screen" on iPhone: open full-screen with the app's name. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Travel Plans" />
+    <title>%WEB_TITLE%</title>
+    <!--
+      Based on the react-native-web style reset, adjusted for iPhone Safari:
+      - height uses 100dvh (the *visible* screen) instead of 100%, which Safari sizes as if the address
+        bar were hidden. That made the page slightly taller than the screen, so the whole page could
+        slide up and cut off the top of the header.
+      - body is fixed in place so only the app's own ScrollViews scroll (no page-level bounce/shift).
+      - safe-area padding keeps content clear of the notch and home bar.
+    -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        height: 100dvh;
+        margin: 0;
+        background-color: #173222;
+        overscroll-behavior: none;
+      }
+      body {
+        overflow: hidden;
+        position: fixed;
+        inset: 0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  </body>
+</html>
