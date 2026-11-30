@@ -1,13 +1,14 @@
 /**
- * Saves the D1 `locations` table to data/locations.csv: a readable backup you can commit,
+ * Saves one user's locations to data/locations.csv: a readable backup you can commit,
  * open in a spreadsheet, or re-import later.
  *
- *   npm run db:export -- --remote     # from Cloudflare (production)
- *   npm run db:export                 # from the local dev database
+ *   npm run db:export -- --owner westonseybold --remote     # from Cloudflare (production)
+ *   npm run db:export -- --owner westonseybold              # from the local dev database
  */
-import type { Location, Season, Visit } from '@travel/shared';
+import type { FocusPoint, Location, Season, Visit } from '@travel/shared';
 import { writeLocationsCsv } from './lib/csv-file';
 import { queryRows, target } from './lib/d1';
+import { ownerFromArgs } from './lib/owner';
 
 interface Row {
   id: string;
@@ -20,11 +21,13 @@ interface Row {
   visits: string;
   description: string;
   images: string;
+  image_focus: string;
   updated_by: string | null;
   updated_at: string | null;
 }
 
-const rows = queryRows<Row>('SELECT * FROM locations ORDER BY position');
+const owner = ownerFromArgs();
+const rows = queryRows<Row>(`SELECT * FROM locations WHERE owner_id = ${owner.id} ORDER BY position`);
 const locations: Location[] = rows.map((r) => ({
   id: r.id,
   name: r.name,
@@ -36,9 +39,10 @@ const locations: Location[] = rows.map((r) => ({
   visits: JSON.parse(r.visits) as Visit[],
   description: r.description,
   images: JSON.parse(r.images) as string[],
+  imageFocus: JSON.parse(r.image_focus) as Record<string, FocusPoint>,
   updatedBy: r.updated_by,
   updatedAt: r.updated_at,
 }));
 
 writeLocationsCsv(locations);
-console.log(`Exported ${locations.length} locations from the ${target} database to data/locations.csv.`);
+console.log(`Exported ${owner.name}'s ${locations.length} locations from the ${target} database to data/locations.csv.`);

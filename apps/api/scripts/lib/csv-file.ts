@@ -3,7 +3,7 @@
  * Shared by import-csv, export-csv and seed-images.
  *
  * Columns: id, name, town, region, country, idealSeason, visited, visits (JSON),
- * description, images (`|`-separated), and on export, updatedBy and updatedAt.
+ * description, images (`|`-separated), imageFocus (JSON), and on export, updatedBy and updatedAt.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +25,7 @@ const COLUMNS = [
   'visits',
   'description',
   'images',
+  'imageFocus',
   'updatedBy',
   'updatedAt',
 ] as const;
@@ -56,6 +57,7 @@ export function readLocationsCsv(file = CSV_PATH): Location[] {
     visits: parseVisits(row),
     description: row.description ?? '',
     images: (row.images ?? '').split('|').filter(Boolean),
+    imageFocus: row.imageFocus ? (JSON.parse(row.imageFocus) as Location['imageFocus']) : {},
     updatedBy: row.updatedBy || null,
     updatedAt: row.updatedAt || null,
   }));
@@ -67,6 +69,7 @@ export function writeLocationsCsv(locations: Location[], file = CSV_PATH): void 
     visited: String(l.visited),
     visits: l.visits.length ? JSON.stringify(l.visits) : '',
     images: l.images.join('|'),
+    imageFocus: Object.keys(l.imageFocus).length ? JSON.stringify(l.imageFocus) : '',
     updatedBy: l.updatedBy ?? '',
     updatedAt: l.updatedAt ?? '',
   }));

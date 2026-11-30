@@ -3,43 +3,55 @@ import { HttpError } from '../shared/http-error';
 import type { UploadsService } from '../uploads/uploads.service';
 import type { LocationsRepository } from './locations.repository';
 
+/** Who is acting: the signed-in user's id (owner of their locations) and the name recorded in updatedBy. */
+export interface Actor {
+  id: number;
+  name: string;
+}
+
 /**
  * Business rules for locations. Knows nothing about HTTP or storage.
  * Rules:
- *  - ids are slugs generated from the name and are unique
+ *  - every location belongs to the user who created it; a user only ever sees or changes their own
+ *    (someone else's location is simply "not found")
+ *  - ids are slugs generated from the name and are unique across all users
  *  - visits are sorted oldest first (same-date visits allowed, each keeps its notes)
  *  - an unvisited location never keeps visits
+ *  - imageFocus only keeps entries for images the location still has
  *  - every create/update records who did it (`updatedBy`) and when (`updatedAt`)
  *  - uploaded image files are deleted when they are removed from a location
  */
 
-/** Normalises visits: unvisited → none; visited → sorted oldest first. */
-function applyVisitedRule(location: Location): Location {
-  if (!location.visited) return { ...location, visits: [] };
-  return { ...location, visits: [...location.visits].sort((a, b) => a.date.localeCompare(b.date)) };
+/** Normalises derived fields before saving. */
+function normalize(location: Location): Location {
+  const visits = location.visited ? [...location.visits].sort((a, b) => a.date.localeCompare(b.date)) : [];
+  const imageFocus = Object.fromEntries(
+    Object.entries(location.imageFocus).filter(([image]) => location.images.includes(image)),
+  );
+  return { ...location, visits, imageFocus };
 }
 
-const stamp = (actor: string) => ({ updatedBy: actor, updatedAt: new Date().toISOString() });
+const stamp = (actor: Actor) => ({ updatedBy: actor.name, updatedAt: new Date().toISOString() });
 
 export function createLocationsService(repo: LocationsRepository, uploads: UploadsService) {
-  const get = async (id: string): Promise<Location> => {
-    const location = await repo.findById(id);
+  const get = async (id: string, actor: Actor): Promise<Location> => {
+    const location = await repo.findById(id, actor.id);
     if (!location) throw HttpError.notFound(`Location "${id}" not found`);
     return location;
   };
 
-  const save = async (location: Location): Promise<Location> => {
-    const saved = await repo.update(location);
+  const save = async (location: Location, actor: Actor): Promise<Location> => {
+    const saved = await repo.update(location, actor.id);
     if (!saved) throw HttpError.notFound(`Location "${location.id}" not found`);
     return saved;
   };
 
   return {
-    list: () => repo.findAll(),
+    list: (actor: Actor) => repo.findAll(actor.id),
 
     get,
 
-    async create(input: CreateLocationInput, actor: string): Promise<Location> {
+    async create(input: CreateLocationInput, actor: Actor): Promise<Location> {
       const baseId =
         input.name
           .toLowerCase()
@@ -49,31 +61,37 @@ export function createLocationsService(repo: LocationsRepository, uploads: Uploa
       let id = baseId;
       for (let n = 2; await repo.idExists(id); n++) id = `${baseId}-${n}`;
 
-      return repo.create(
-        applyVisitedRule({ ...input, id, images: input.images ?? [], visits: input.visits ?? [], ...stamp(actor) }),
-      );
+      const location = normalize({
+        ...input,
+        id,
+        images: input.images ?? [],
+        visits: input.visits ?? [],
+        imageFocus: input.imageFocus ?? {},
+        ...stamp(actor),
+      });
+      return repo.create(location, actor.id);
     },
 
-    async update(id: string, input: UpdateLocationInput, actor: string): Promise<Location> {
-      const current = await get(id);
-      const next = applyVisitedRule({ ...current, ...input, id, ...stamp(actor) });
+    async update(id: string, input: UpdateLocationInput, actor: Actor): Promise<Location> {
+      const current = await get(id, actor);
+      const next = normalize({ ...current, ...input, id, ...stamp(actor) });
 
       const removedImages = current.images.filter((img) => !next.images.includes(img));
       await Promise.all(removedImages.map((img) => uploads.deleteImage(img)));
 
-      return save(next);
+      return save(next, actor);
     },
 
-    async remove(id: string): Promise<void> {
-      const current = await get(id);
-      await repo.delete(id);
+    async remove(id: string, actor: Actor): Promise<void> {
+      const current = await get(id, actor);
+      await repo.delete(id, actor.id);
       await Promise.all(current.images.map((img) => uploads.deleteImage(img)));
     },
 
-    async addImages(id: string, files: File[], actor: string): Promise<Location> {
-      const current = await get(id);
-      const paths = await uploads.saveImages(files);
-      return save({ ...current, images: [...current.images, ...paths], ...stamp(actor) });
+    async addImages(id: string, files: File[], actor: Actor): Promise<Location> {
+      const current = await get(id, actor);
+      const paths = await uploads.saveImages(files, actor.id);
+      return save({ ...current, images: [...current.images, ...paths], ...stamp(actor) }, actor);
     },
   };
 }

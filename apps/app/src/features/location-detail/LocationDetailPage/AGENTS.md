@@ -5,7 +5,7 @@ The full page for one location (`/location/[id]`). Composes ImageGallery, Locati
 ## Files
 
 - LocationDetailPage.component.tsx
-- useLocationDetailPage.hook.ts: loads the location, `save(changes)` sends a PATCH and updates the screen right away (rolling back if the save fails), `upload(assets)` sends the picked photos
+- useLocationDetailPage.hook.ts: loads the location, `save(changes)` sends a PATCH and updates the screen right away (rolling back if the save fails), `upload(assets)` sends the picked photos; `adjustingImage` / `openAdjust` / `saveFocus(image, point)` drive the ImageFocusEditor
 - LocationDetailPage.styles.ts
 
 ## Notes

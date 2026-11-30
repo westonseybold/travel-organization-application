@@ -1,6 +1,6 @@
 # Travel Plans — repo guide for agents
 
-A personal travel-planning app: a grid of location cards (name, town, photos, visited?, ideal season) that open a full detail page. Built **web-first in React Native (Expo)** so the same code becomes an **iPhone app** later. Hosted free on **Cloudflare** (one Worker serves the web app and the API; data in **D1**, photos in **KV**). Sign-in is **Google via Firebase Auth**, limited to an email allowlist.
+A travel-planning app where **each user has their own private list**: a grid of location cards (name, town, photos, visited?, ideal season) that open a full detail page. Built **web-first in React Native (Expo)** so the same code becomes an **iPhone app** later. Hosted free on **Cloudflare** (one Worker serves the web app and the API; data in **D1**, photos in **KV**). Sign-in is **Firebase Auth** (username/password with an invite code, or Google).
 
 This is an **AI-first repo**: every meaningful folder has an `AGENTS.md` that explains what lives there and the rules for changing it. **Read the `AGENTS.md` in the folder you're working in (and its parents) before editing.** When you add a folder or change how something works, update its `AGENTS.md` in the same change.
 
@@ -53,6 +53,6 @@ First-time local setup: copy `apps/api/.dev.vars.example` → `.dev.vars` and `a
 5. **Pages are composed of small components.** A page component wires its hook to child components; it shouldn't hold large blocks of JSX or logic.
 6. **Shared vs feature**: code starts inside its feature. Move it to `apps/app/src/shared/` only when a second feature needs it — never duplicate.
 7. **Theme**: dark forest green + cream/white. All colors/spacing come from `apps/app/src/shared/theme/theme.ts`; no hex codes in components.
-8. **Personal app, but on the public internet**: every API route except health and sign-in requires a session. Keep things simple; don't add libraries without a clear need.
+8. **Per-user data on the public internet**: every API route except health and sign-in requires a session, and every location/photo query is scoped to the signed-in user (owner). Never add a query that isn't. Keep things simple; don't add libraries without a clear need.
 9. **Stay on free tiers**: Cloudflare Workers Free (no R2, keep CPU per request low), Firebase Spark (Auth only). Check pricing before adding a service.
 10. **Secrets never go in git**: `.dev.vars`, `.env` and Wrangler secrets only.

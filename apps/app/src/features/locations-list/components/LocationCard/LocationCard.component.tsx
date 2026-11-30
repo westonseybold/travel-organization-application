@@ -23,7 +23,7 @@ export function LocationCard({ location }: { location: Location }) {
       accessibilityLabel={`Open ${location.name}`}
       style={({ pressed }) => [styles.card, (hovered || pressed) && styles.cardActive]}
     >
-      <CardCollage images={location.images} />
+      <CardCollage images={location.images} imageFocus={location.imageFocus} />
       <View style={styles.body}>
         <Text style={styles.name} numberOfLines={1}>
           {location.name}

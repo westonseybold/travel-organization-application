@@ -6,6 +6,7 @@ Imported as `@travel/shared` by both `apps/api` and `apps/app`. Consumed as Type
 
 - `src/location.ts`
   - `Location` — the one shape for a travel location (see field docs in the file)
+  - `FocusPoint` — `{ x, y }` in % (0–100): which part of a photo stays in view when cropped. `Location.imageFocus` maps image → FocusPoint.
   - `Visit` — one trip: `{ date: "YYYY-MM-DD", notes: string }`. `Location.visits` lists them oldest first.
   - `SEASONS` / `Season` — `Spring | Summer | Fall | Winter`. Seasons are **northern-hemisphere calendar seasons**, so a Patagonia trip best done Dec–Feb is `Winter` (mention the real months in the description).
   - `CreateLocationInput` — body for `POST /api/locations`

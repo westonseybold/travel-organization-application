@@ -1,6 +1,6 @@
 # location-detail — one location
 
-The `/location/[id]` page: gallery, info, visited toggle + date, photo upload/remove, delete. Intentionally bare for now.
+The `/location/[id]` page: gallery, info, visited toggle + date, photo upload/remove/**adjust crop**, delete. Intentionally bare for now.
 
 ## Pieces
 
@@ -9,6 +9,7 @@ The `/location/[id]` page: gallery, info, visited toggle + date, photo upload/re
 - components/LocationInfo
 - components/VisitedEditor
 - components/PhotoManager
+- components/ImageFocusEditor
 - components/Section
 - components/DeleteLocationButton
 

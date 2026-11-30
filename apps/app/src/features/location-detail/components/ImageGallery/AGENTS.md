@@ -10,4 +10,4 @@ Large hero image plus a horizontal strip of thumbnails. Tapping a thumbnail show
 
 ## Notes
 
-Props: `images`.
+Props: `images`, `imageFocus`. Hero and thumbnails crop around each photo's focus point (centre if none).

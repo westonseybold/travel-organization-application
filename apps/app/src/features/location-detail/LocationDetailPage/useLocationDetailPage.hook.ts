@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ImagePickerAsset } from 'expo-image-picker';
-import type { Location, UpdateLocationInput } from '@travel/shared';
+import type { FocusPoint, Location, UpdateLocationInput } from '@travel/shared';
 import { locationsApi } from '@/shared/api/locations.api';
 
-/** Loads one location and exposes save (PATCH) and upload actions. Owned by LocationDetailPage. */
+/**
+ * Loads one location and exposes save (PATCH), upload, and the photo focus editor's state
+ * (which photo is being adjusted, and saving its focus point). Owned by LocationDetailPage.
+ */
 export function useLocationDetailPage(id: string) {
   const [location, setLocation] = useState<Location | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,5 +55,26 @@ export function useLocationDetailPage(id: string) {
     [id],
   );
 
-  return { location, error, save, upload, uploading };
+  /** The photo whose focus editor is open (null = closed). */
+  const [adjustingImage, setAdjustingImage] = useState<string | null>(null);
+
+  const saveFocus = useCallback(
+    (image: string, point: FocusPoint) => {
+      setAdjustingImage(null);
+      if (location) void save({ imageFocus: { ...location.imageFocus, [image]: point } });
+    },
+    [location, save],
+  );
+
+  return {
+    location,
+    error,
+    save,
+    upload,
+    uploading,
+    adjustingImage,
+    openAdjust: setAdjustingImage,
+    closeAdjust: () => setAdjustingImage(null),
+    saveFocus,
+  };
 }

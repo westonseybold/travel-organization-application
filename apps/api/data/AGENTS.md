@@ -1,7 +1,7 @@
 # apps/api/data — CSV copy of the data
 
-The live data is in **Cloudflare D1** (`travel-plans` database). `locations.csv` is the human-readable copy:
-the source for `npm run db:import` and the target of `npm run db:export`. Commit an export now and then as a backup.
+The live data is in **Cloudflare D1** (`travel-plans` database), **one list per user**. `locations.csv` is a human-readable copy of *one user's* list:
+the source for `npm run db:import -- --owner <user>` and the target of `npm run db:export -- --owner <user>`. The user must have signed in once. Commit an export now and then as a backup.
 
 Uploaded photos are in KV, not here. The CSV only holds their `/uploads/...` paths.
 
@@ -19,6 +19,7 @@ Uploaded photos are in KV, not here. The CSV only holds their `/uploads/...` pat
 | `visits` | JSON array | `[{"date":"2024-07-15","notes":"Sunrise hike"}]`, oldest first. An older `visitedDates` column (`\|`-separated dates) is still read on import. |
 | `description` | text | Shown on the detail page |
 | `images` | URLs separated by `\|` | Full web URLs, or `/uploads/<key>` for uploaded photos |
+| `imageFocus` | JSON object | Per-image focus point in %: `{"<image>":{"x":30,"y":65}}`. Empty = all centred |
 | `updatedBy`, `updatedAt` | text | Written by export; who last changed the row and when |
 
 ## Editing by hand
@@ -26,8 +27,8 @@ Uploaded photos are in KV, not here. The CSV only holds their `/uploads/...` pat
 Export → edit in a spreadsheet → import with `--replace`:
 
 ```
-npm run db:export -- --remote
-npm run db:import -- --remote --replace
+npm run db:export -- --owner westonseybold --remote
+npm run db:import -- --owner westonseybold --remote --replace
 ```
 
 Row order in the CSV = order on the home page.

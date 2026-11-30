@@ -11,11 +11,11 @@ const id = (c: Context<AppEnv>) => c.req.param('id') ?? '';
 
 export const locationsController = {
   async list(c: Context<AppEnv>) {
-    return c.json(await handler(c).listLocations());
+    return c.json(await handler(c).listLocations(c.get('user')));
   },
 
   async get(c: Context<AppEnv>) {
-    return c.json(await handler(c).getLocation(id(c)));
+    return c.json(await handler(c).getLocation(id(c), c.get('user')));
   },
 
   async create(c: Context<AppEnv>) {
@@ -27,7 +27,7 @@ export const locationsController = {
   },
 
   async remove(c: Context<AppEnv>) {
-    await handler(c).deleteLocation(id(c));
+    await handler(c).deleteLocation(id(c), c.get('user'));
     return c.body(null, 204);
   },
 

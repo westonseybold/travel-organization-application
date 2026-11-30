@@ -10,7 +10,7 @@ Everything is on the **Workers Free plan** (no card): Workers 100k requests/day,
 
 ```
 wrangler.jsonc          Worker config: assets, D1 + KV bindings, FIREBASE_PROJECT_ID var
-migrations/             D1 schema (0001_init.sql: users, locations)
+migrations/             D1 schema (0001_init.sql: users, locations; 0002: owner_id + image_focus)
 src/
   index.ts              Hono app: dev CORS, per-request handlers, routes, requireUser, error handler
   container.ts          Composition root: builds repository → service → handler for every module
@@ -47,7 +47,7 @@ worker-configuration.d.ts  Generated Worker types (`npm run cf-types` after chan
 | POST | `/api/locations/:id/images` | ✓ | multipart `images` (≤10 files, ≤15 MB each) | 201 `Location` |
 | GET | `/uploads/:key` | ✓ | — | the image |
 
-✓ = needs the `session` cookie (requireUser). Every create/update records `updatedBy` / `updatedAt`.
+✓ = needs the `session` cookie (requireUser). **All location and upload routes only see the signed-in user's own data**; other users' ids return 404. Every create/update records `updatedBy` / `updatedAt`.
 
 ## Configuration
 
@@ -67,8 +67,8 @@ Local dev reads secrets from `.dev.vars` (gitignored; copy `.dev.vars.example`).
 |---|---|
 | `npm run dev` | `wrangler dev` on http://localhost:8787 with local D1/KV in `.wrangler/` |
 | `npm run db:migrate:local` / `db:migrate:remote` | Apply `migrations/` |
-| `npm run db:import [-- --remote] [--replace]` | Load data/locations.csv into D1. Refuses to overwrite unless `--replace` |
-| `npm run db:export [-- --remote]` | Save D1 → data/locations.csv |
+| `npm run db:import -- --owner <user> [--remote] [--replace]` | Load data/locations.csv into that user's list. Refuses to overwrite unless `--replace` |
+| `npm run db:export -- --owner <user> [--remote]` | Save that user's list → data/locations.csv |
 | `npm run deploy` | `wrangler deploy` (root `npm run deploy` builds the web app first) |
 | `npm run typecheck` | Worker (`tsconfig.json`) + scripts (`scripts/tsconfig.json`) |
 

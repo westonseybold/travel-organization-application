@@ -21,6 +21,7 @@ Every network call goes through these files.
 Pure functions only, used by 2+ features. Name them `camelCase.util.ts`.
 - `formatPlace.util.ts`: `"Town, Region, Country"`, skipping blanks (card + detail page).
 - `confirm.util.ts`: cross-platform yes/no dialog (`window.confirm` on web, `Alert` on native).
+- `focusPosition.util.ts`: a photo's FocusPoint → expo-image `contentPosition` (card collage + gallery/editor).
 
 ## components/
 Each component has its own folder: `Name.component.tsx` plus `Name.styles.ts`, and where needed `useName.hook.ts` and `Name.types.ts`. See `components/AGENTS.md`.

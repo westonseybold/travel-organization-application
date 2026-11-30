@@ -4,7 +4,7 @@ import type { AppEnv } from '../env';
 /** HTTP layer for uploads: streams the image back with its content type. */
 export const uploadsController = {
   async get(c: Context<AppEnv>) {
-    const image = await c.get('handlers').uploads.getImage(c.req.param('key') ?? '');
+    const image = await c.get('handlers').uploads.getImage(c.req.param('key') ?? '', c.get('user'));
     return new Response(image.body, {
       headers: {
         'Content-Type': image.contentType,
